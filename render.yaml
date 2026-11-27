@@ -1,0 +1,40 @@
+# Bot papierowy GIELDA (strategia 2a). Cron jest w UTC.
+# Dodatkowe, płatne elementy (baza, nadzór, GPW) są opisane w render.paid.yaml
+# i są wyłączone. Nie dopisuj ich tutaj, dopóki właściciel nie zaakceptuje kosztów.
+# Usługa na żywo mogła powstać ręcznie w innym regionie niż oregon. Nie odtwarzaj jej z tego pliku,
+# jeśli już działa — region w blueprintcie potrafi założyć drugą usługę.
+# 13:20 UTC wypada zawsze PRZED otwarciem NYSE o 9:30 czasu Nowego Jorku:
+#   zima (EST, UTC−5): 8:20, około 70 minut przed otwarciem
+#   lato (EDT, UTC−4): 9:20, około 10 minut przed otwarciem
+# Sygnał liczymy ze wczorajszej zamkniętej świecy, a zlecenie czeka na dzisiejsze otwarcie.
+# Tak samo robi backtest: sygnał na zamknięciu dnia t, wejście na otwarciu t+1.
+services:
+  - type: cron
+    name: gielda-paper-bot
+    runtime: python
+    region: oregon
+    plan: 0.5c-512mb
+    schedule: "20 13 * * 1-5"
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m gielda_bot
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: ALPACA_BASE_URL
+        value: "https://paper-api.alpaca.markets"
+      # Przy tworzeniu blueprintu Render zapyta o wartość. Wpisz 1 na początek.
+      - key: DRY_RUN
+        sync: false
+      - key: ALPACA_DATA_FEED
+        value: iex
+      # Klucze paper. Render zapyta o nie przy pierwszym wdrożeniu. Nie wpisuj ich tutaj.
+      - key: ALPACA_API_KEY_ID
+        sync: false
+      - key: ALPACA_API_SECRET_KEY
+        sync: false
+      # 0 = bot może otwierać pozycje (gdy DRY_RUN=0). 1 = żadnych nowych wejść.
+      - key: KILL_SWITCH
+        sync: false
+      # 1 = zamknij pozycje tej strategii na najbliższym otwarciu i nic nie otwieraj.
+      - key: FLATTEN
+        sync: false

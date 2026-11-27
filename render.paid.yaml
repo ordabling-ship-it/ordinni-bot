@@ -1,0 +1,38 @@
+# NIE WGRYWAJ tego pliku, dopóki właściciel nie zaakceptuje kosztów.
+# To nie jest aktywny blueprint. Wszystkie usługi są w komentarzu.
+# Obecny cron gielda-paper-bot zostaje w render.yaml i nie jest tu powielany.
+#
+# Postgres, gdy ma pamiętać stan (plan płatny, free wygasa):
+#   plan: basic-256mb   # około 6 USD miesięcznie + dysk 0,30 USD/GB
+#   name: gielda-paper-db
+#
+# Nadzór w trakcie sesji USA, co 15 minut, tylko w dni robocze.
+# Płaci się za sekundy działania, nie za cały miesiąc z góry.
+#   type: cron
+#   name: gielda-paper-supervise
+#   schedule: "*/15 13-21 * * 1-5"
+#   startCommand: python -m gielda_bot supervise
+#
+# Raport po sesji USA (21:30 UTC, po 16:00 czasu Nowego Jorku latem i zimą
+# 16:00 ET to 21:00 UTC latem i 22:00 UTC zimą, więc 22:30 UTC jest po obu).
+#   schedule: "30 22 * * 1-5"
+#   startCommand: python -m gielda_bot report
+#
+# Symulator GPW po 18:30 Europe/Warsaw.
+#   zima (UTC+1): 17:30 UTC
+#   lato (UTC+2): 16:30 UTC
+# Jeden sztywny cron UTC nie trafi w 18:30 w obu porach roku.
+# Bezpieczny kompromis do czasu ręcznego przełączania: 17:30 UTC.
+# Wtedy zimą jest punktualnie, latem godzinę po 18:30, czyli świeca ma większą szansę już być.
+# Wpis zostaje wyłączony, dopóki nie ma EODHD_API_KEY.
+# Reguły 1b są w kodzie. Nie podaje się ich w zmiennych, żeby nikt ich nie poluzował.
+#   type: cron
+#   name: gielda-gpw-sim
+#   schedule: "30 17 * * 1-5"
+#   startCommand: python -m gielda_bot gpw
+#   env:
+#     EODHD_API_KEY: sync false
+#
+# Healthchecks.io (darmowy próg) nie jest usługą Rendera.
+# Ustaw HEALTHCHECKS_PING_URL w środowisku crona, gdy właściciel założy darmowe konto.
+# Telegram (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID) też jest poza Renderem i jest darmowy.

@@ -1,0 +1,6 @@
+numpy==2.1.3
+pandas==2.2.3
+requests==2.32.3
+sqlalchemy==2.1.9
+psycopg[binary]==3.3.9
+eodhd==1.0.32

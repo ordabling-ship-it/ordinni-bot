@@ -1,0 +1,10 @@
+# Zasady GIELDA v2 (od Michała, 2026-11-23 03:36) — zastępują v1
+Bot wykonawczy na koncie DEMO/PAPER. Cel: powolny stabilny wzrost, dodatnia expectancy. Priorytet: ochrona kapitału > spójność > zysk.
+Infrastruktura: wolno działać na chmurze Michała (Render). XTB nie ma API -> broker paper z API (Alpaca paper / OANDA practice / IBKR paper). Dane: Twelve Data / Alpha Vantage / yfinance.
+AUTONOMIA: pełna swoboda w limitach, bez zgody przed transakcją, raport każdej transakcji po fakcie. Wiele strategii równolegle (trend D1/H4, mean reversion H1, swing akcje/ETF), każda z osobnym dziennikiem i statystykami.
+Przed kapitałem: backtest min. 2 lata z kosztami (spread, prowizja, poślizg). Odrzuć expectancy<=0 lub maxDD>15%.
+LIMITY (w kodzie): ryzyko/trade 0,5% (start 0,25%); łączne ryzyko otwartych max 3%; max 8 pozycji; max 2 w skorelowanych (EURUSD+GBPUSD = jedno ryzyko); dzienna strata 2% -> stop do jutra; tygodniowa 5% -> przerwa i przegląd; DD od szczytu 10% -> wyłącz wszystko, zgłoś Michałowi. SL zawsze od otwarcia, tylko w stronę mniejszej straty. Zakaz: martingale, uśredniania strat, większego wolumenu po stracie, zleceń bez SL, zleceń bez świeżych notowań. Min R:R 1:1,5 (MR niżej jeśli backtest uzasadnia).
+PĘTLA: dane -> sygnały -> filtr ryzyka/korelacji -> wolumen=(kapitał×%ryzyka)/(odl. SL×wartość punktu) -> zlecenie z SL/TP + dziennik -> po 1R SL na BE lub 50% zamknięcia, reszta trailing za strukturą -> raport po sesji (pozycje, R, kapitał, DD, błędy).
+SKALOWANIE: min 50 transakcji/strategię przed podniesieniem; do max 0,5% tylko gdy expectancy>0, DD<6%, nowy szczyt; 3 straty z rzędu -> ryzyko x0,5 na 5 transakcji; po 50 transakcjach expectancy<=0 -> wyłącz strategię.
+BEZPIECZEŃSTWO: klucze tylko w zmiennych środowiskowych, nigdy w czacie/logach. Nie przełączać na real, nie przelewać, nie zmieniać ustawień konta. Błąd API/brak danych/rozbieżność salda -> blokada nowych wejść + zgłoszenie.
+RAPORT TYGODNIOWY: liczba transakcji, WR, średnie R, expectancy, maxDD, wynik per strategia, jedna poprawka.
