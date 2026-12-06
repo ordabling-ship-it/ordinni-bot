@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pusty_stan, wiersz_karty %}
+{% block title %}Portfel — GIELDA{% endblock %}
+{% block body %}
+<h1>Portfel</h1>
+{% if not cards.fresh %}
+<p class="flash bad">{{ cards.warning }} Źródło: {{ cards.source }}.</p>
+{% else %}
+<p class="fine">{{ cards.source }} (PAPER).</p>
+{% endif %}
+
+<div class="grid-kart">
+  {{ wiersz_karty("Kapitał", money(cards.equity)) }}
+  {{ wiersz_karty("Gotówka", money(cards.cash)) }}
+  {{ wiersz_karty("Siła nabywcza", money(cards.buying_power)) }}
+  {{ wiersz_karty("Wynik dnia (z zapisu)", money(cards.day_pnl)) }}
+</div>
+
+<section class="karta">
+  <h2>Zamknięte transakcje w bazie</h2>
+  <p class="fine">Win rate: {% if stats.win_rate is not none %}{{ (stats.win_rate * 100) | round(1) }}%{% else %}—{% endif %}.
+  Stosunek zysku do straty: {% if stats.profit_factor is not none %}{{ stats.profit_factor | round(2) }}{% else %}—{% endif %}.</p>
+  <p class="fine">To jest historia filli z bazy, nie bieżące saldo Alpaca.</p>
+</section>
+
+{% if account and account.environment == 'live' %}
+<p class="flash bad">Konto używane jest LIVE. Bot odmawia zleceń live. Ten widok nie czyta tamtego konta jako źródła liczb.</p>
+{% endif %}
+{% endblock %}

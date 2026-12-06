@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pusty_stan %}
+{% block title %}Baza wiedzy — GIELDA{% endblock %}
+{% block body %}
+<h1>Baza wiedzy</h1>
+<p class="lead">Prywatny indeks materiałów do badań. Tekst z dokumentów nie steruje botem, nie składa zleceń i nie jest wysyłany do modeli AI.</p>
+{% if not state %}
+  <p class="flash bad" role="status">Baza wiedzy jest niedostępna. Nie wpływa to na pracę panelu ani bota.</p>
+{% else %}
+  <p class="fine">{{ state.document_count }} dokumentów · {{ state.chunk_count }} fragmentów · wyszukiwanie tekstowe</p>
+  <section class="karta">
+    <h2>Szukaj w źródłach</h2>
+    <form method="post" action="{{ url_for('research_knowledge') }}" class="formularz">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label>Fraza lub słowa <input name="q" value="{{ query }}" maxlength="160" placeholder="np. powrót do średniej"></label>
+      <button class="przycisk glowny" type="submit">Szukaj</button>
+    </form>
+    {% if query and not matches %}
+      <p class="empty">Nie znaleziono fragmentów. Spróbuj prostszej frazy albo synonimu.</p>
+    {% endif %}
+    {% for hit in matches %}
+      <article class="karta">
+        <h3>{{ hit.title }}</h3>
+        <p class="fine">Źródło #{{ hit.document_id }} · {{ hit.origin }} · {{ hit.location }}</p>
+        <p>{{ hit.excerpt }}</p>
+      </article>
+    {% endfor %}
+  </section>
+  <section class="karta">
+    <h2>Dodaj źródło</h2>
+    <form method="post" action="{{ url_for('research_upload') }}" enctype="multipart/form-data" class="formularz">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label>Jeden plik do 10 MiB <input type="file" name="document" required accept=".pdf,.epub,.docx,.txt,.md"></label>
+      <button class="przycisk cichy" type="submit">Wgraj i indeksuj</button>
+    </form>
+    <p class="fine">PDF z tekstem, EPUB bez DRM, DOCX, TXT lub Markdown. Skan PDF wymaga wcześniejszego OCR.</p>
+    {% if has_drive %}
+      <form method="post" action="{{ url_for('research_drive_sync') }}" class="akcja-bezpieczna inline">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="przycisk cichy" type="submit">Synchronizuj z Dyskiem</button>
+      </form>
+      <p class="fine">Zatwierdzony folder jest tylko odczytywany. Jeden nowy lub zmieniony plik na próbę.</p>
+    {% else %}
+      <p class="fine">Import z Dysku jest wyłączony. Nadal można wgrać plik ręcznie.</p>
+    {% endif %}
+    {% if state.last_sync %}
+      <p class="fine">Ostatni import zbiorczy: {{ state.last_sync.date }} · {{ state.last_sync.origin }} · zapisano: {{ state.last_sync.imported }}, pominięto: {{ state.last_sync.skipped }}, błędy: {{ state.last_sync.errors }}.</p>
+    {% endif %}
+  </section>
+  {% if state.documents %}
+  <section class="karta">
+    <h2>Zaindeksowane źródła</h2>
+    <ul>{% for document in state.documents %}
+      <li>#{{ document.id }} · {{ document.name }} · {{ document.origin }} · {{ document.chunks }} frag. · {{ document.date }}</li>
+    {% endfor %}</ul>
+  </section>
+  {% endif %}
+  <section class="karta">
+    <h2>Notatki i hipotezy</h2>
+    <p class="fine">To osobne, niezweryfikowane obserwacje, nie cytaty ze źródeł i nie reguły strategii.</p>
+    <form method="post" action="{{ url_for('research_note') }}" class="formularz">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label>Tytuł <input name="title" maxlength="120" required></label>
+      <label>Treść <textarea name="body" maxlength="1800" required></textarea></label>
+      <label>Dokument (opcjonalny)
+        <select name="source_id"><option value="">Bez źródła</option>
+          {% for document in state.documents %}<option value="{{ document.id }}">#{{ document.id }} · {{ document.name }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Strona / sekcja (opcjonalna) <input name="location" maxlength="80"></label>
+      <button class="przycisk cichy" type="submit">Zapisz notatkę badawczą</button>
+    </form>
+    {% for note in state.notes %}
+      <article class="karta">
+        <h3>{{ note.title }}</h3>
+        <p class="fine">Niezweryfikowana notatka · {{ note.actor }} · {{ note.date }}{% if note.source %} · {{ note.source }}{% endif %}</p>
+        <p>{{ note.body }}</p>
+      </article>
+    {% endfor %}
+  </section>
+{% endif %}
+{% endblock %}

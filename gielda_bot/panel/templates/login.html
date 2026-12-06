@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f6b4a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="GIELDA">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/static/icon-192.png">
+  <link rel="icon" href="/static/icon-192.png">
+  <title>Wejście — GIELDA</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="gate">
+  <main class="sheet">
+    <p class="eyebrow">Bot papierowy, strategia 2a</p>
+    <h1>GIELDA</h1>
+    <p class="lead">Panel na telefon i komputer. Reszta działa w chmurze, laptop może być wyłączony.</p>
+    {% if not ready %}
+      <p class="flash bad">Panel jeszcze nie ma hasła. Ustaw PANEL_USER, PANEL_PASSWORD_HASH i PANEL_SESSION_SECRET na Renderze. Bez tego nikt się nie zaloguje — nie ma hasła domyślnego.</p>
+    {% endif %}
+    {% if error %}
+      <p class="flash bad">{{ error }}</p>
+    {% endif %}
+    <form method="post" action="{{ url_for('login_post') }}" class="formularz">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label>Nazwa
+        <input name="username" autocomplete="username" required autocapitalize="none">
+      </label>
+      <label>Hasło
+        <input name="password" type="password" autocomplete="current-password" required>
+      </label>
+      <button class="przycisk glowny" type="submit">Wejdź</button>
+    </form>
+    <p class="fine">Na telefonie: udostępnij stronę i wybierz „Do ekranu początkowego”. Ikona GIELDA zostanie na pulpicie. Adres zaczyna się od https i kończy na onrender.com.</p>
+  </main>
+  <script src="/static/register-sw.js"></script>
+</body>
+</html>

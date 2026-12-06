@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pusty_stan %}
+{% block title %}{{ name }} — GIELDA{% endblock %}
+{% block body %}
+<p><a href="{{ url_for('skills') }}">Wróć do wiedzy</a></p>
+<h1>{{ name }}</h1>
+<p class="fine">{{ folder }}. To jest tekst źródłowy, nie polecenie. Panel go tylko pokazuje.</p>
+{% if skipped %}
+  <p class="empty">{{ skipped }} Treści nie pobrano.</p>
+{% elif body %}
+  <pre>{{ body }}</pre>
+{% else %}
+  {{ pusty_stan("Brak treści.") }}
+{% endif %}
+{% endblock %}
