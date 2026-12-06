@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pusty_stan %}
+{% block title %}Zlecenia — GIELDA{% endblock %}
+{% block body %}
+<h1>Zlecenia i wykonania</h1>
+<form method="get" class="filtry">
+  <label>ETF
+    <select name="symbol">
+      <option value="">wszystkie</option>
+      {% for symbol_name in universe %}
+        <option value="{{ symbol_name }}" {% if symbol == symbol_name %}selected{% endif %}>{{ symbol_name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Strona
+    <select name="side">
+      <option value="" {% if not side %}selected{% endif %}>obie</option>
+      <option value="buy" {% if side == 'buy' %}selected{% endif %}>kupno</option>
+      <option value="sell" {% if side == 'sell' %}selected{% endif %}>sprzedaż</option>
+    </select>
+  </label>
+  <label>Status
+    <input name="status" value="{{ status_name }}" placeholder="np. filled">
+  </label>
+  <button class="przycisk cichy" type="submit">Filtruj</button>
+</form>
+{% if rows %}
+<div class="kontener-tabeli">
+  <table class="tabela">
+    <thead><tr><th scope="col">Kiedy</th><th scope="col">ETF</th><th scope="col">Strona</th><th scope="col">Sztuki</th><th scope="col">Cena</th><th scope="col">Stop</th><th scope="col">Status</th><th scope="col">Rodzaj</th></tr></thead>
+    <tbody>
+      {% for row in rows %}
+        <tr>
+          <td>{{ row.when }}</td>
+          <td>{{ row.symbol }}</td>
+          <td>{{ row.side }}</td>
+          <td style="font-variant-numeric:tabular-nums;">{{ row.qty }}</td>
+          <td style="font-variant-numeric:tabular-nums;">{{ row.price }}</td>
+          <td style="font-variant-numeric:tabular-nums;">{{ row.stop if row.stop is not none else "—" }}</td>
+          <td>{{ row.status }}</td>
+          <td>{{ row.kind }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+{{ pusty_stan("Brak wierszy dla tego filtra. Historia rośnie po biegach crona zapisanych w bazie.") }}
+{% endif %}
+{% endblock %}

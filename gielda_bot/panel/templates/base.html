@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="pl" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1018">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="GIELDA">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/static/icon-192.png">
+  <link rel="icon" href="/static/icon-192.png">
+  <title>{% block title %}GIELDA{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body {% if logged_in and not research_only %}data-live="1"{% endif %}>
+  <div id="app">
+    <!-- ---------- Top bar ---------- -->
+    <header class="top-bar">
+      <div class="top-row">
+        <button class="menu-toggle" aria-label="Otwórz nawigację" onclick="toggleSidebar()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <a class="brand" href="{{ url_for('dashboard') }}">GIELDA</a>
+        <p class="tagline">terminal paper</p>
+        <div class="badges">
+          <span class="pill paper" title="Panel papierowy — brak prawdziwych pieniędzy">PAPER</span>
+          {% if stop_on %}<span class="pill stop" title="AWARYJNY STOP włączony">STOP</span>{% endif %}
+          {% if pause_on %}<span class="pill pause" title="Pauza nowych wejść">PAUZA</span>{% endif %}
+          {% if kill_env is defined and kill_env %}<span class="pill stop" title="KILL_SWITCH=1">KILL</span>{% endif %}
+          {% if dry is defined and dry %}<span class="pill info" title="DRY_RUN — suchy">DRY</span>{% endif %}
+          <button class="motyw-przelacznik" aria-label="Przełącz motyw jasny/ciemny" onclick="toggleTheme()" title="Przełącz motyw">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="2" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </div>
+      </div>
+      <p class="clocks"><span id="clock-waw">—</span> Warszawa · <span id="clock-ny">—</span> Nowy Jork</p>
+    </header>
+
+    <!-- ---------- Boczny pasek nawigacji (desktop: zawsze widoczny; mobile: overlay) ---------- -->
+    <nav class="sidebar" id="sidebar">
+      <a class="brand-sidebar" href="{{ url_for('dashboard') }}">GIELDA</a>
+
+      <p class="group-label">Przegląd</p>
+      <a href="{{ url_for('dashboard') }}">Pulpit</a>
+      <a href="{{ url_for('status') }}">Stan bota</a>
+      <a href="{{ url_for('health_page') }}">Zdrowie systemu</a>
+
+      <p class="group-label">Handel</p>
+      <a href="{{ url_for('positions_page') }}">Pozycje</a>
+      <a href="{{ url_for('orders') }}">Zlecenia</a>
+      <a href="{{ url_for('portfolio_page') }}">Portfel</a>
+      <a href="{{ url_for('chart') }}">Wykres</a>
+
+      <p class="group-label">Analiza</p>
+      <a href="{{ url_for('performance_page') }}">Wyniki</a>
+      <a href="{{ url_for('strategies_page') }}">Strategie</a>
+      <a href="{{ url_for('strategia') }}">Karta strategii</a>
+      <a href="{{ url_for('research_hypotheses') }}">Hipotezy TKE</a>
+      <a href="{{ url_for('decisions_page') }}">Decyzje (lekcje)</a>
+
+      <p class="group-label">Źródła <span class="etykieta" style="font-size:0.68rem; opacity:0.7;">research — tylko odczyt</span></p>
+      <a href="{{ url_for('scott_reeder') }}">Scott Reeder</a>
+      <a href="{{ url_for('research_knowledge') }}">Baza wiedzy</a>
+      <a href="{{ url_for('skills') }}">Umiejętności</a>
+
+      <p class="group-label">System</p>
+      <a href="{{ url_for('activity_page') }}">Aktywność</a>
+      <a href="{{ url_for('risk_page') }}">Ryzyko</a>
+      <a href="{{ url_for('settings_page') }}">Ustawienia</a>
+      <a href="{{ url_for('accounts') }}">Konta</a>
+      <a href="{{ url_for('controls_page') }}">Sterowanie</a>
+      <a href="{{ url_for('brokers') }}">Brokerzy</a>
+
+      <div class="divider"></div>
+      {% if logged_in %}
+      <section class="akcje-tylko-mobile">
+        <p class="group-label">Akcje panelu</p>
+        {% if stop_on %}
+        <form method="post" action="{{ url_for('stop_clear') }}" class="inline">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="przycisk zlozona" type="submit" style="width:auto; padding:0.55rem 0.9rem;">Zdejmij STOP</button>
+        </form>
+        {% else %}
+        <form method="post" action="{{ url_for('stop') }}" class="inline">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="przycisk zatrzymaj" type="submit" style="width:auto; padding:0.55rem 0.9rem;">AWARYJNY STOP</button>
+        </form>
+        {% endif %}
+        {% if pause_on %}
+        <form method="post" action="{{ url_for('pause_off') }}" class="inline" style="margin-top:0.5rem;">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <label style="margin:0; font-size:0.8rem;">Hasło do zdjęcia pauzy</label>
+          <input type="password" name="password" autocomplete="current-password" required style="margin:0.25rem 0 0.4rem;">
+          <button class="przycisk cichy" type="submit" style="width:auto; padding:0.55rem 0.9rem;">Wznów wejścia</button>
+        </form>
+        {% else %}
+        <form method="post" action="{{ url_for('pause_on') }}" class="inline" style="margin-top:0.5rem;">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="przycisk pauza" type="submit" style="width:auto; padding:0.55rem 0.9rem;">PAUZA BOTA</button>
+        </form>
+        {% endif %}
+        <form method="post" action="{{ url_for('logout') }}" class="inline logout" style="margin-top:0.5rem;">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="przycisk wyloguj" type="submit">Wyloguj</button>
+        </form>
+      </section>
+      {% endif %}
+    </nav>
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+    <!-- ---------- Główna treść ---------- -->
+    <main>
+      {% if flash %}
+        <div class="flash {{ flash.kind }}">{{ flash.text }}</div>
+      {% endif %}
+      {% block body %}{% endblock %}
+    </main>
+  </div>
+
+  <!-- ---------- Dock z akcjami (desktop) ---------- -->
+  {% if logged_in and not research_only %}
+  <div class="dock">
+    {% if stop_on %}
+    <form method="post" action="{{ url_for('stop_clear') }}" class="inline">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label>Hasło do panelu
+        <input type="password" name="password" autocomplete="current-password" required>
+      </label>
+      <button class="przycisk cichy" type="submit">Zdejmij STOP panelu</button>
+    </form>
+    <p class="fine">STOP jest aktywny. Po jego zdjęciu nadal obowiązują pozostałe blokady handlu.</p>
+    {% else %}
+    <form method="post" action="{{ url_for('stop') }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="przycisk zatrzymaj" type="submit">AWARYJNY STOP</button>
+      <p class="fine">Wstrzymuje nowe kupna. Stopy, które już leżą na giełdzie, zostają.</p>
+    </form>
+    {% endif %}
+    {% if pause_on %}
+    <form method="post" action="{{ url_for('pause_off') }}" class="inline">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label>Hasło do zdjęcia pauzy
+        <input type="password" name="password" autocomplete="current-password" required>
+      </label>
+      <button class="przycisk cichy" type="submit">Wznów nowe wejścia</button>
+    </form>
+    <p class="fine">Pauza blokuje tylko nowe wejścia. Wyjścia i stopy crona zostają włączone.</p>
+    {% else %}
+    <form method="post" action="{{ url_for('pause_on') }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="przycisk pauza" type="submit">PAUZA BOTA</button>
+      <p class="fine">Wstrzymuje tylko nowe wejścia. Ochrona otwartych pozycji zostaje.</p>
+    </form>
+    {% endif %}
+    <form method="post" action="{{ url_for('logout') }}" class="logout">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="przycisk wyloguj" type="submit">Wyloguj</button>
+    </form>
+  </div>
+  {% endif %}
+
+  <!-- ---------- Dolny pasek nawigacji (mobile) ---------- -->
+  <nav class="bottom-nav" id="bottom-nav">
+    <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}" aria-label="Pulpit">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0l-2 2-2-2"/></svg>
+      <span>Pulpit</span>
+    </a>
+    <a href="{{ url_for('positions_page') }}" class="{% if request.endpoint == 'positions_page' %}active{% endif %}" aria-label="Pozycje">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+      <span>Pozycje</span>
+    </a>
+    <a href="{{ url_for('orders') }}" class="{% if request.endpoint == 'orders' %}active{% endif %}" aria-label="Zlecenia">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M7 7h10v10H7V7z"/></svg>
+      <span>Zlecenia</span>
+    </a>
+    <a href="{{ url_for('performance_page') }}" class="{% if request.endpoint == 'performance_page' %}active{% endif %}" aria-label="Wyniki">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+      <span>Wyniki</span>
+    </a>
+    <a href="#" onclick="toggleSidebar(); return false;" aria-label="Więcej — nawigacja">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 5v14M5 12h14"/></svg>
+      <span>Więcej</span>
+    </a>
+  </nav>
+
+  <script src="/static/theme.js"></script>
+  <script src="/static/register-sw.js"></script>
+  <script src="/static/terminal.js"></script>
+  <script>
+    (function(){
+      function update(){
+        try {
+          const now = new Date();
+          const waw = new Intl.DateTimeFormat('pl-PL', {timeZone:'Europe/Warsaw', hour:'2-digit', minute:'2-digit'}).format(now);
+          const ny = new Intl.DateTimeFormat('pl-PL', {timeZone:'America/New_York', hour:'2-digit', minute:'2-digit'}).format(now);
+          const elW = document.getElementById('clock-waw');
+          const elN = document.getElementById('clock-ny');
+          if (elW) elW.textContent = waw;
+          if (elN) elN.textContent = ny;
+        } catch(e) {}
+      }
+      update();
+      setInterval(update, 1000);
+    })();
+
+    function toggleSidebar(){
+      const s = document.getElementById('sidebar');
+      const o = document.getElementById('sidebar-overlay');
+      if(!s || !o) return;
+      const open = s.classList.toggle('open');
+      o.classList.toggle('open', open);
+    }
+    document.querySelectorAll('#sidebar nav a, #sidebar a').forEach(function(a){
+      a.addEventListener('click', function(){
+        document.getElementById('sidebar')?.classList.remove('open');
+        document.getElementById('sidebar-overlay')?.classList.remove('open');
+      });
+    });
+  </script>
+</body>
+</html>

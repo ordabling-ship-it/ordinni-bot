@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_macros.html" import karta, pusty_stan, plakietka %}
+{% block title %}Hipotezy badawcze — GIELDA{% endblock %}
+{% block body %}
+<h1>Hipotezy badawcze</h1>
+<p class="lead">Rejestr hipotez TKE. Widok tylko do odczytu: nic tutaj nie składa zleceń, nie zmienia strategii i nie uruchamia crona. Zmiana poziomu hipotezy dzieje się poza panelem (CLI), po ręcznym przeglądzie dowodów.</p>
+{% if not levels %}
+  <p class="flash bad" role="status">Rejestr hipotez jest niedostępny. Nie wpływa to na pracę panelu ani bota.</p>
+{% else %}
+  <p class="fine">Łącznie: {{ summary.total }} · {% for name, count in summary.by_level.items() %}{{ name }}: {{ count }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+  {% if filter_level %}
+    <p class="fine">Filtr poziomu: {{ filter_level }} · <a href="{{ url_for('research_hypotheses') }}">pokaż wszystkie</a></p>
+  {% endif %}
+  {% for item in items %}
+    <article class="karta">
+      <h3>#{{ item.id }} · {{ item.title }}</h3>
+      <p class="fine">Poziom: {{ plakietka('info', item.level) }} · utworzono: {{ item.created_at[:10] }} · zmieniono: {{ item.updated_at[:10] }}</p>
+      <p>{{ item.body }}</p>
+      {% if item.citations %}
+        <h4>Cytaty ze źródeł</h4>
+        <ul>{% for cite in item.citations %}
+          <li>źródło #{{ cite.document_id }} · {{ cite.location }}{% if cite.excerpt %} — „{{ cite.excerpt }}”{% endif %}</li>
+        {% endfor %}</ul>
+      {% endif %}
+      {% if item.evidence %}<p class="fine">Dowody: {{ item.evidence }}</p>{% endif %}
+      {% if item.rejection %}<p class="fine">Przyczyna odrzucenia: {{ item.rejection }}</p>{% endif %}
+    </article>
+  {% else %}
+    {{ pusty_stan("Brak hipotez dla tego filtra.") }}
+  {% endfor %}
+{% endif %}
+{% endblock %}

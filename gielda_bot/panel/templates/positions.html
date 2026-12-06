@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pusty_stan %}
+{% block title %}Pozycje — GIELDA{% endblock %}
+{% block body %}
+<h1>Pozycje</h1>
+<p class="fine" id="positions-source">{% if cards.fresh %}Alpaca PAPER, świeży odczyt.{% else %}{{ cards.warning or cards.source }}{% endif %}</p>
+{% if cards.positions %}
+<div class="kontener-tabeli">
+  <table class="tabela">
+    <thead><tr><th scope="col">ETF</th><th scope="col">Sztuki</th><th scope="col">Wejście</th><th scope="col">Cena</th><th scope="col">Niezrealizowany wynik</th></tr></thead>
+    <tbody>
+      {% for row in cards.positions %}
+      <tr>
+        <td><a href="{{ url_for('chart', symbol=row.symbol) }}">{{ row.symbol }}</a></td>
+        <td style="font-variant-numeric:tabular-nums;">{{ row.qty }}</td>
+        <td style="font-variant-numeric:tabular-nums;">{{ row.entry }}</td>
+        <td style="font-variant-numeric:tabular-nums;">{{ row.price }}</td>
+        <td style="font-variant-numeric:tabular-nums;" class="{% if row.pnl is not none and row.pnl >= 0 %}akcent-zielony{% elif row.pnl is not none %}akcent-czerwony{% endif %}">{{ row.pnl }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+{{ pusty_stan("Brak pozycji w ostatnim zapisie. Świeża lista pojawi się po odczycie Alpaca.") }}
+{% endif %}
+{% endblock %}

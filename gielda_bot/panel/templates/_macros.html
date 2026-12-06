@@ -1,0 +1,52 @@
+{# ============================================================
+   GIELDA — makra komponentów (design system).
+   Import: {% from "_macros.html" import karta, plakietka, tabela, pusty_stan, blad_api, wiersz_karty %}
+   ============================================================ #}
+
+{% macro karta(tytul, klasa="") -%}
+<section class="karta {{ klasa }}">
+  {%- if tytul %}<h2>{{ tytul }}</h2>{% endif -%}
+  <div class="karta-tresc">{{ caller() }}</div>
+</section>
+{%- endmacro %}
+
+{% macro plakietka(rodzaj, tekst) -%}
+<span class="pill {{ rodzaj }}" aria-label="{{ tekst }}">{{ tekst }}</span>
+{%- endmacro %}
+
+{% macro tabela(naglowki, wiersze, klasa="") -%}
+<div class="kontener-tabeli">
+  <table class="tabela {{ klasa }}">
+    <thead>
+      <tr>{% for naglowek in naglowki %}<th scope="col">{{ naglowek }}</th>{% endfor %}</tr>
+    </thead>
+    <tbody>
+    {% for wiersz in wiersze %}
+      <tr>
+        {% for komorka in wiersz %}<td>{{ komorka }}</td>{% endfor %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{%- endmacro %}
+
+{% macro pusty_stan(tekst) -%}
+<div class="pusty-stan">{{ tekst }}</div>
+{%- endmacro %}
+
+{% macro blad_api(tekst) -%}
+<div class="blad-api">{{ tekst }}</div>
+{%- endmacro %}
+
+{% macro wiersz_karty(etykieta, wartosc, zmiana=None) -%}
+<div class="karta-mini">
+  <p class="etykieta">{{ etykieta }}</p>
+  <p class="wartosc">{{ wartosc }}</p>
+  {%- if zmiana is not none %}<p class="zmiana">{{ zmiana }}</p>{% endif -%}
+</div>
+{%- endmacro %}
+
+{% macro flash(tekst, rodzaj="bad") -%}
+<div class="flash {{ rodzaj }}">{{ tekst }}</div>
+{%- endmacro %}

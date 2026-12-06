@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_macros.html" import plakietka, pusty_stan %}
+{% block title %}Ryzyko — GIELDA{% endblock %}
+{% block body %}
+<h1>Ryzyko</h1>
+<p class="fine">Limity są w kodzie. Ta strona ich nie zmienia.</p>
+{% if pause %}<p>{{ plakietka('pause', 'PAUZA nowych wejść') }}</p>{% endif %}
+{% if stop %}<p>{{ plakietka('stop', 'STOP panelu') }}</p>{% endif %}
+<ul>
+  {% for name, value in rows %}
+  <li><strong>{{ name }}.</strong> {{ value }}</li>
+  {% endfor %}
+</ul>
+<h2>Aktywne blokady</h2>
+{% if locks %}
+<ul>{% for item in locks %}<li>{{ item }}</li>{% endfor %}</ul>
+{% else %}
+{{ pusty_stan("Brak aktywnych blokad w bazie.") }}
+{% endif %}
+{% endblock %}

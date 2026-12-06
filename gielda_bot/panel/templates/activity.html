@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pusty_stan %}
+{% block title %}Aktywność — GIELDA{% endblock %}
+{% block body %}
+<h1>Aktywność</h1>
+<p class="fine">Zdarzenia crona i panelu z bazy. Zostają po restarcie usługi, o ile cron i panel mają ten sam DATABASE_URL.</p>
+<form class="filtry" id="feed-filters">
+  <label>Szukaj <input type="search" id="feed-q" name="q"></label>
+  <label>Kategoria
+    <select id="feed-cat">
+      <option value="">wszystkie</option>
+      {% for name in categories %}<option value="{{ name }}">{{ name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Waga
+    <select id="feed-sev">
+      <option value="">wszystkie</option>
+      <option value="positive">pozytywna</option>
+      <option value="negative">sprzedaż / błąd</option>
+      <option value="warning">ostrzeżenie</option>
+      <option value="analysis">analiza</option>
+      <option value="info">informacja</option>
+    </select>
+  </label>
+  <label>Auto-przewijanie <input type="checkbox" id="feed-follow" checked></label>
+</form>
+<p class="fine">
+  <a id="export-csv" href="{{ url_for('api_events_csv') }}">Eksport CSV</a>
+  · <a id="export-json" href="{{ url_for('api_events_json') }}">Eksport JSON</a>
+</p>
+<div class="feed" id="feed">
+  {% for row in rows %}
+  <article class="sev-{{ row.severity }}" data-id="{{ row.id }}">
+    <time>{{ row.at }}</time>
+    <strong>{{ row.symbol or "—" }}</strong>
+    <span>{{ row.category }}</span>
+    <span>{{ row.severity }}</span>
+    <p>{{ row.summary }}</p>
+    {% if row.detail %}
+    <details><summary>Szczegóły</summary><pre>{{ row.detail }}</pre></details>
+    {% endif %}
+  </article>
+  {% else %}
+  <p class="empty">Jeszcze nie ma zdarzeń. Pojawią się po przebiegu crona albo po pauzie w panelu.</p>
+  {% endfor %}
+</div>
+{% endblock %}

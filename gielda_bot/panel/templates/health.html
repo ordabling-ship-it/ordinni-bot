@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "_macros.html" import plakietka, pusty_stan %}
+{% block title %}Zdrowie — GIELDA{% endblock %}
+{% block body %}
+<h1>Zdrowie systemu</h1>
+<p class="fine" id="health-link">Strumień: {{ hub.ws_trade }} / dane {{ hub.ws_data }}. Opóźnienie REST: {{ hub.latency_ms if hub.latency_ms is not none else "—" }} ms.</p>
+{% if not hub.current %}
+<p class="flash bad" id="health-warn">{{ hub.warning or "Brak świeżego połączenia. Nie traktuj liczb jako aktualnych." }}</p>
+{% endif %}
+<p class="fine">Źródło rynku: {{ hub.feed_note }}</p>
+<p class="fine">Sesja: {% if hub.session.is_open %}otwarta{% elif hub.session.is_open is none %}nieznana{% else %}zamknięta{% endif %}.
+Następne otwarcie: {{ hub.session.next_open or "—" }}.</p>
+
+<section class="karta">
+  <h2>Heartbeat bota</h2>
+  {% if heartbeat.alert %}
+  <p class="flash bad" id="heartbeat-alert">{{ heartbeat.alert }}</p>
+  {% endif %}
+  {% if heartbeat.present %}
+  <p class="fine" id="heartbeat-line">Ostatni heartbeat: {{ heartbeat.status }}, faza {{ heartbeat.phase }}, start {{ heartbeat.started_at or "—" }}, koniec {{ heartbeat.finished_at or "—" }}, kod {{ heartbeat.exit_code if heartbeat.exit_code is not none else "—" }}.</p>
+  {% else %}
+  <p class="fine" id="heartbeat-line">Ostatni heartbeat: brak.</p>
+  {% endif %}
+  <p class="fine">To jest ślad samego przebiegu (start, koniec, status). Osobno od pytania, czy minęła godzina crona.</p>
+  <p class="fine">Cron 13:20 UTC: {% if cron.ok %}ostatni oczekiwany termin ma ślad albo jeszcze nie minął{% else %}brak przebiegu po terminie{% endif %}. Termin: {{ cron.due }}.</p>
+  {% if account and account.environment == 'live' %}
+  <p class="flash bad">Używane konto jest LIVE. Bot nie składa zleceń live.</p>
+  {% else %}
+  <p>{{ plakietka('paper', 'PAPER') }}</p>
+  {% endif %}
+</section>
+
+<section class="karta">
+  <h2>Kwotowania</h2>
+  <div class="kontener-tabeli">
+    <table class="tabela">
+      <thead><tr><th scope="col">ETF</th><th scope="col">Wiek (s)</th><th scope="col">Świeże 45 min</th><th scope="col">Używalne dla bota</th></tr></thead>
+      <tbody>
+        {% for row in hub.quotes %}
+        <tr>
+          <td>{{ row.symbol }}{% if row.focus %} *{% endif %}</td>
+          <td style="font-variant-numeric:tabular-nums;">{{ row.age_s if row.age_s is not none else "—" }}</td>
+          <td>{{ "tak" if row.fresh_45m else "nie" }}</td>
+          <td>{{ "tak" if row.usable else "nie" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="fine">* GLD i XLE są na cieńszym strumieniu IEX. Bot pomija wejście, gdy kwotowanie nie jest używalne.</p>
+</section>
+
+<section class="karta">
+  <h2>Ostatnie przebiegi</h2>
+  <ul>
+    {% for row in runs %}
+    <li>{{ row.started }} — kod {{ row.exit_code }} — {{ row.phase }}</li>
+    {% else %}
+    <li>Brak przebiegów w bazie.</li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="karta">
+  <h2>Alerty</h2>
+  <ul>
+    {% for item in hub.alerts %}<li>{{ item.text }}</li>{% else %}<li>Brak alertów z tego odczytu.</li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}

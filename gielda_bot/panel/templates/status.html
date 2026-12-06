@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% from "_macros.html" import plakietka, pusty_stan %}
+{% block title %}Stan — GIELDA{% endblock %}
+{% block body %}
+<h1>Stan bota</h1>
+
+<section class="karta">
+  <h2>Następne uruchomienie</h2>
+  <p class="liczba neutral">{{ next_waw }}</p>
+  <p class="fine">{{ next_utc }}. Cron jest w chmurze, od poniedziałku do piątku. Święta giełdy bot i tak pomija.</p>
+</section>
+
+<section class="karta">
+  <h2>Tryb tej strony</h2>
+  <p>{{ plakietka('info', 'DRY-RUN (suchy)') if dry else plakietka('stop', 'wysyła zlecenia') }}</p>
+  <p class="fine">To jest zmienna DRY_RUN tej usługi WWW. Cron ma własną kopię. Ustaw tak samo w obu.</p>
+</section>
+
+<section class="karta">
+  <h2>Konto używane przez bota</h2>
+  {% if account %}
+    <p>{{ account.name }} — {{ account.environment }}</p>
+    <p class="fine">Klucz kończy się na {{ account.hint }}. Prawdziwe pieniądze: {% if account.live_enabled %}włączone{% else %}wyłączone{% endif %}.</p>
+  {% else %}
+    <p>Klucze ze środowiska crona, adres paper.</p>
+  {% endif %}
+</section>
+
+<section class="karta">
+  <h2>Wyłączniki</h2>
+  <p>STOP w bazie: {% if stop_on %}<span class="akcent-czerwony">włączony</span>{% else %}<span class="akcent-zielony">wyłączony</span>{% endif %}{% if stop_error %} <span class="akcent-czerwony">{{ stop_error }}</span>{% endif %}</p>
+  <p>KILL_SWITCH na tej usłudze: {% if kill_env %}<span class="akcent-czerwony">1</span>{% else %}<span class="akcent-zielony">0</span>{% endif %}</p>
+  <p>FLATTEN na tej usłudze: {% if flatten %}<span class="akcent-czerwony">1</span>{% else %}<span class="akcent-zielony">0</span>{% endif %}</p>
+  <p class="fine">Przycisk STOP zapisuje się w bazie. Cron go widzi, nawet gdy jego własny KILL_SWITCH to 0.</p>
+</section>
+
+<section class="karta">
+  <h2>Limity ryzyka</h2>
+  <ul>
+    <li>Strata dnia 2% — bez nowych wejść do następnej sesji.</li>
+    <li>Strata tygodnia 5% — bez nowych wejść do końca tygodnia.</li>
+    <li>Stop przy każdym kupnie. Brak dokładania do straty. Stawka nie rośnie po stracie.</li>
+  </ul>
+  {% if locks %}
+    <ul>
+      {% for item in locks %}<li>{{ item }}</li>{% endfor %}
+    </ul>
+  {% else %}
+    <p class="fine">W bazie nie ma teraz aktywnej blokady.</p>
+  {% endif %}
+</section>
+
+<section class="karta">
+  <h2>Ostatnie uruchomienia</h2>
+  {% if runs %}
+    <div class="kontener-tabeli">
+      <table class="tabela">
+        <thead><tr><th scope="col">Start</th><th scope="col">Faza</th><th scope="col">Kod</th><th scope="col">Uwagi</th></tr></thead>
+        <tbody>
+          {% for row in runs %}
+            <tr>
+              <td>{{ row.started }}</td>
+              <td>{{ row.phase }}</td>
+              <td>{% if row.exit_code == 0 %}sukces{% elif row.exit_code is none %}w toku{% else %}błąd {{ row.exit_code }}{% endif %}</td>
+              <td>{{ row.notes }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {{ pusty_stan("Brak zapisanych uruchomień. Cron zapisze je, gdy ma tę samą bazę co panel.") }}
+  {% endif %}
+</section>
+
+<section class="karta">
+  <h2>Dziennik decyzji</h2>
+  <p class="fine">Dobra decyzja i zły wynik to koszt gry, nie powód, żeby zmieniać reguły po jednej stracie. Dziennik niczego nie kupuje.</p>
+  <form method="get" class="filtry">
+    <label>Ocena
+      <select name="ocena">
+        <option value="wszystkie" {% if verdict == 'wszystkie' %}selected{% endif %}>wszystkie</option>
+        <option value="dobra" {% if verdict == 'dobra' %}selected{% endif %}>dobra decyzja</option>
+        <option value="zla" {% if verdict == 'zla' %}selected{% endif %}>zła decyzja</option>
+        <option value="dobry_wynik" {% if verdict == 'dobry_wynik' %}selected{% endif %}>dobry wynik</option>
+        <option value="zly_wynik" {% if verdict == 'zly_wynik' %}selected{% endif %}>zły wynik</option>
+      </select>
+    </label>
+    <label>ETF
+      <input name="ticker" value="{{ ticker }}" autocapitalize="characters">
+    </label>
+    <button class="przycisk cichy" type="submit">Filtruj</button>
+  </form>
+  {% if decisions %}
+    <div class="kontener-tabeli">
+      <table class="tabela">
+        <thead><tr><th scope="col">ETF</th><th scope="col">Wejście</th><th scope="col">Wyjście</th><th scope="col">R</th><th scope="col">Ocena</th><th scope="col">Lekcja</th></tr></thead>
+        <tbody>
+          {% for row in decisions %}
+            <tr>
+              <td>{{ row.ticker }}</td>
+              <td>{{ row.data_wejscia }}</td>
+              <td>{{ row.data_wyjscia }}</td>
+              <td style="font-variant-numeric:tabular-nums;">{{ row.wynik_R }}</td>
+              <td>{{ row.ocena_decyzji }}</td>
+              <td>{{ row.lekcja }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {{ pusty_stan("Dziennik pojawi się po pierwszym biegu zapisanym w bazie.") }}
+  {% endif %}
+</section>
+
+{% if report %}
+  <section class="karta">
+    <h2>Ostatni raport</h2>
+    <pre>{{ report }}</pre>
+  </section>
+{% endif %}
+{% endblock %}

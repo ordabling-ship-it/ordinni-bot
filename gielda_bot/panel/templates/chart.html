@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pusty_stan %}
+{% block title %}{{ symbol }} — GIELDA{% endblock %}
+{% block body %}
+<h1>{{ symbol }}</h1>
+<form method="get" class="filtry">
+  <label>ETF
+    <select name="symbol">
+      {% for name in universe %}
+        <option value="{{ name }}" {% if name == symbol %}selected{% endif %}>{{ name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button class="przycisk cichy" type="submit">Pokaż</button>
+</form>
+{% if has_bars %}
+<div class="filters" id="candle-ranges">
+  <button class="przycisk cichy" type="button" data-range="1M">1M</button>
+  <button class="przycisk cichy" type="button" data-range="3M">3M</button>
+  <button class="przycisk cichy" type="button" data-range="1Y">1Y</button>
+  <button class="przycisk cichy" type="button" data-range="ALL">ALL</button>
+</div>
+<section class="karta">
+  <h2>Świece OHLC</h2>
+  <p class="fine" id="candle-note">Świece z prawdziwych słupków dziennych, wskaźniki strategii i punkty wejścia oraz wyjścia.</p>
+  <div id="candle-chart"></div>
+</section>
+<section class="karta">
+  <h2>RSI(2)</h2>
+  <p class="fine">Kupno w strategii, gdy RSI(2) spada poniżej 10 i cena jest nad średnią z 200 dni. Linia 10 jest na wykresie.</p>
+  <div id="rsi-chart"></div>
+</section>
+<script type="application/json" id="symbol-data">{{ payload | tojson }}</script>
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<script src="/static/candles.js"></script>
+{% else %}
+{{ pusty_stan("Nie mam świec tego ETF-a. Dodaj konto w panelu albo klucze Alpaca do tej usługi, wtedy wykres dociągnie się sam.") }}
+{% endif %}
+{% endblock %}

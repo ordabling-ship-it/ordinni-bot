@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pusty_stan %}
+{% block title %}Wiedza — GIELDA{% endblock %}
+{% block body %}
+<h1>Wiedza</h1>
+<p class="lead">To są materiały do czytania. Bot ich nie wykonuje, nie zmienia przez nie strategii i nie składa z nich zleceń.</p>
+{% if email %}
+  <p class="fine">Konto usługi Google, któremu trzeba udostępnić foldery (tylko podgląd): {{ email }}</p>
+{% else %}
+  <p class="fine">Brak konta usługi w środowisku tej strony. Synchronizacja zadziała, gdy wkleisz GOOGLE_SERVICE_ACCOUNT_JSON albo OAuth. Klucz API starczy tylko do folderu otwartego linkiem.</p>
+{% endif %}
+<form method="post" action="{{ url_for('skills_sync') }}">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <button class="przycisk glowny" type="submit">Synchronizuj teraz</button>
+</form>
+<p class="fine">To samo robi poranny cron, sam, bez Twojego komputera. Ostatni raz:
+  {% if last %}{{ last.finished_at }} — {{ last.summary }}{% else %}jeszcze nie było.{% endif %}
+</p>
+{% if last and last.diff_text %}
+  <pre>{{ last.diff_text }}</pre>
+{% endif %}
+<section class="karta">
+  <h2>Z Dysku Google</h2>
+  {% if files %}
+    <ul class="files">
+      {% for row in files %}
+        <li>
+          <a href="{{ url_for('skill_file', file_id=row.id) }}">{{ row.name }}</a>
+          <span class="fine">{{ row.folder_label }}{% if not row.present %} · zniknął z folderu{% endif %}{% if row.skipped_reason %} · {{ row.skipped_reason }}{% endif %}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    {{ pusty_stan("Baza nie ma jeszcze plików z Dysku.") }}
+  {% endif %}
+</section>
+<section class="karta">
+  <h2>W repozytorium</h2>
+  <p class="fine">Te pliki jadą z kodem na Render. Nie są czytane z laptopa.</p>
+  <ul class="files">
+    {% for row in bundled %}
+      <li>
+        <a href="{{ url_for('skill_repo', plik=row.name) }}">{{ row.name }}</a>
+        <span class="fine">{{ row.label }}</span>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

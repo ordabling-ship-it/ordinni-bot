@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Sterowanie — GIELDA{% endblock %}
+{% block body %}
+<h1>Sterowanie (tylko konto PAPER)</h1>
+<p class="lead">Teraz: {{ current.describe() }}{% if current.changed_by %} — zmienił {{ current.changed_by }} {{ current.changed_at }}{% endif %}</p>
+<p>Każdy poziom zachowuje: stop loss przy każdej pozycji, limit straty 2% dziennie i 5% tygodniowo,
+zakaz martingale, uśredniania strat i zwiększania wolumenu po stracie.
+Przy koncie LIVE serwer przyjmie wyłącznie poziom 1, bez shortów i bez dźwigni — inne ustawienia odrzuci,
+a bot uruchomiony na LIVE i tak użyje poziomu 1.
+Zmiana działa od następnego uruchomienia bota i trafia do dziennika panelu.</p>
+<div class="kontener-tabeli">
+  <table class="tabela">
+    <thead><tr><th scope="col">Poziom</th><th scope="col">Opis</th><th scope="col">Ryzyko / transakcję</th><th scope="col">Ryzyko łącznie</th><th scope="col">Max na ETF</th></tr></thead>
+    <tbody>
+    {% for lvl, lim in levels.items() %}
+      <tr{% if lvl == current.level %} style="background:var(--color-blue-dark)"{% endif %}>
+        <td>{{ lvl }}</td><td>{{ labels[lvl] }}</td>
+        <td style="font-variant-numeric:tabular-nums;">{{ '%.2f' % (lim.risk * 100) }}%</td>
+        <td style="font-variant-numeric:tabular-nums;">{{ '%.1f' % (lim.open_risk * 100) }}%</td>
+        <td style="font-variant-numeric:tabular-nums;">{{ '%.0f' % (lim.per_name * 100) }}%</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="warn">Uwaga: poziomy 4 i 5 przekraczają limit 0,5% ryzyka na transakcję z ZASAD v2. Poziom 3 jest na granicy.
+W backtestach poziomy 3–5 przekraczały 10% obsunięcia.</p>
+<form method="post" action="{{ url_for('controls_save') }}">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>Agresywność (1–5)
+    <input type="range" name="level" min="1" max="5" step="1" value="{{ current.level }}"
+      oninput="this.nextElementSibling.textContent=this.value"><output>{{ current.level }}</output>
+  </label>
+  <label><input type="checkbox" name="shorts" value="1" {% if current.shorts %}checked{% endif %}>
+    Shorty (w tej wersji tylko obserwacja: bot opisuje sygnał, nie wysyła zlecenia)</label>
+  <label><input type="checkbox" name="leverage" value="1" {% if current.leverage %}checked{% endif %}>
+    Dźwignia do 2x (Reg-T, tylko papier)</label>
+  <label>Hasło panelu <input type="password" name="password" autocomplete="current-password" required></label>
+  <button class="przycisk glowny" type="submit">Zapisz</button>
+</form>
+{% endblock %}
