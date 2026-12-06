@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Brokerzy — GIELDA{% endblock %}
+{% block body %}
+<h1>Brokerzy z API</h1>
+<p class="lead">Tylko informacja. Ta strona nie łączy się z żadnym brokerem i niczego nie zmienia w bocie.
+Sprawdzone {{ checked }}. Przed otwarciem konta potwierdź warunki u brokera.</p>
+<p class="warn">{{ eu_note }}</p>
+
+{% for title, items in sections %}
+<section class="karta">
+  <h2>{{ title }}</h2>
+  <div class="kontener-tabeli">
+    <table class="tabela">
+      <thead><tr><th scope="col">Broker</th><th scope="col">Status dla bota</th><th scope="col">API</th><th scope="col">Zgodność z botem</th><th scope="col">Dostępność z Polski</th><th scope="col">Źródła</th></tr></thead>
+      <tbody>
+      {% for b in items %}
+        <tr>
+          <th scope="row">{{ b.name }}</th><td>{{ b.status }}</td><td>{{ b.api }}</td><td>{{ b.fit }}</td><td>{{ b.poland }}</td>
+          <td>{% for url in b.sources %}<a href="{{ url }}" rel="noopener noreferrer" target="_blank">{{ loop.index }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endfor %}
+
+<section class="karta">
+  <h2>Odrzuceni</h2>
+  <ul>
+  {% for b in excluded %}
+    <li><strong>{{ b.name }}</strong> — {{ b.why }}{% if b.source %} (<a href="{{ b.source }}" rel="noopener noreferrer" target="_blank">źródło</a>){% endif %}</li>
+  {% endfor %}
+  </ul>
+</section>
+<p>Konto GPW (IBKR, bossa) można zapisać w zakładce <a href="{{ url_for('accounts') }}">Konta</a>. Handel na GPW jest w kodzie wyłączony, dopóki ta ścieżka nie dostanie wszystkich zabezpieczeń.</p>
+{% endblock %}

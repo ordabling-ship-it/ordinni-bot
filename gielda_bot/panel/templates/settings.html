@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_macros.html" import plakietka %}
+{% block title %}Ustawienia — GIELDA{% endblock %}
+{% block body %}
+<h1>Ustawienia</h1>
+<p class="fine">DRY_RUN, KILL_SWITCH i FLATTEN zmieniasz w środowisku Rendera, nie tutaj.</p>
+<section class="karta">
+  <ul>
+    <li>DRY_RUN: {{ "1" if dry else "0" }}</li>
+    <li>KILL_SWITCH: {{ "1" if kill else "0" }}</li>
+    <li>FLATTEN: {{ "1" if flatten else "0" }}</li>
+    <li>Pauza nowych wejść: {{ "włączona" if pause else "wyłączona" }}</li>
+    <li>Konto używane: {% if account %}{{ account.name }} ({{ account.environment }}{% if account.live_enabled %}, live włączone{% endif %}){% else %}brak wskazanego — cron może użyć kluczy paper ze środowiska{% endif %}</li>
+  </ul>
+</section>
+{% if account and account.environment == "live" %}
+<p class="flash bad">LIVE. Bot odmawia zleceń na prawdziwe pieniądze. Ten panel ich nie wysyła i nie czyta konta live jako źródła liczb.</p>
+{% else %}
+<p>{{ plakietka('paper', 'PAPER') }}</p>
+{% endif %}
+<p><a href="{{ url_for('controls_page') }}">Sterowanie agresywnością</a> · <a href="{{ url_for('accounts') }}">Konta</a> · <a href="{{ url_for('skills') }}">Wiedza</a> · <a href="{{ url_for('brokers') }}">Brokerzy</a> · <a href="{{ url_for('strategia') }}">Karta strategii</a></p>
+{% endblock %}

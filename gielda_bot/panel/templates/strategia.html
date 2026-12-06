@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Strategia — GIELDA{% endblock %}
+{% block body %}
+<h1>Strategia</h1>
+<p class="lead">Tylko do czytania. Panel nie zmienia tych liczb. Zmiana reguł wymaga backtestu i Twojej zgody, nie przycisku.</p>
+<div class="kontener-tabeli">
+  <table class="tabela">
+    <tbody>
+      {% for name, value in rows %}
+        <tr><th scope="row">{{ name }}</th><td>{{ value }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

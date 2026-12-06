@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pusty_stan %}
+{% block title %}Wyniki — GIELDA{% endblock %}
+{% block body %}
+<h1>Wyniki</h1>
+<p class="fine">Wykresy z zapisów w bazie. Puste serie zostają puste — panel nie rysuje danych, których nie ma.</p>
+<div class="filtry" id="range-buttons">
+  {% for name in ranges %}
+  <button class="przycisk cichy" type="button" data-range="{{ name }}">{{ name }}</button>
+  {% endfor %}
+</div>
+<section class="karta"><h2>Kapitał</h2><div class="wykres-blok"><canvas id="perf-equity" height="160"></canvas></div></section>
+<section class="karta"><h2>Wynik dzienny</h2><div class="wykres-blok"><canvas id="perf-day" height="140"></canvas></div></section>
+<section class="karta"><h2>Wynik tygodniowy</h2><div class="wykres-blok"><canvas id="perf-week" height="140"></canvas></div></section>
+<section class="karta"><h2>Wynik miesięczny</h2><div class="wykres-blok"><canvas id="perf-month" height="140"></canvas></div></section>
+<section class="karta"><h2>Obsunięcie</h2><div class="wykres-blok"><canvas id="perf-dd" height="140"></canvas></div></section>
+<section class="karta"><h2>Latencja odczytu Alpaca</h2><div class="wykres-blok"><canvas id="perf-latency" height="140"></canvas></div></section>
+<section class="karta">
+  <h2>Skuteczność</h2>
+  <p id="perf-stats" class="fine">Ładuję zapisane fille…</p>
+  <div class="kontener-tabeli"><table id="perf-tech" class="tabela"><thead><tr><th scope="col">Technika</th><th scope="col">Transakcje</th><th scope="col">Wynik</th><th scope="col">Win rate</th><th scope="col">Zysk/strata</th></tr></thead><tbody></tbody></table></div>
+</section>
+<section class="karta">
+  <h2>Ekspozycja</h2>
+  <div class="kontener-tabeli"><table id="perf-exp" class="tabela"><thead><tr><th scope="col">ETF</th><th scope="col">Sztuki</th><th scope="col">Nominał z ceny wejścia</th></tr></thead><tbody></tbody></table></div>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% from "_macros.html" import wiersz_karty, pusty_stan, flash %}
+{% block title %}Pulpit — GIELDA{% endblock %}
+{% block body %}
+<h1>Pulpit</h1>
+<p class="fine" id="link-line">Połączenie: czekam na odczyt. Źródło rynku: IEX.</p>
+{% if cards.source_status == "live" %}
+  <p class="fine">Liczby: {{ cards.source }} (PAPER).</p>
+{% else %}
+  <div class="flash bad" id="stale-banner" role="status">
+    {% if cards.source_status == "snapshot" %}
+      <strong>Kapitał nie jest aktualizowany na żywo.</strong>
+      Ostatni zapis bota:
+      {% if cards.snapshot_at %}
+        <time datetime="{{ cards.snapshot_at.isoformat() }}">{{ cards.snapshot_at.strftime('%Y-%m-%d %H:%M:%S') }} UTC</time>.
+      {% else %}
+        godzina zapisu niedostępna.
+      {% endif %}
+    {% else %}
+      <strong>Brak danych o kapitale.</strong> Nie ma bieżącego odczytu ani zapisu bota.
+    {% endif %}
+    {% if paper_read_failed %}
+      Odczyt Alpaca PAPER nie powiódł się. Sprawdź połączenie oraz to, czy klucze należą do właściwego konta PAPER.
+    {% endif %}
+    <br>Aby włączyć aktualny odczyt, sprawdź konfigurację Alpaca PAPER w Renderze (<code>gielda-panel → Environment</code>)
+    lub w zakładce <a href="{{ url_for('accounts') }}">Konta</a>.
+  </div>
+{% endif %}
+
+<div class="grid-kart">
+  {{ wiersz_karty("Kapitał", money(cards.equity)) }}
+  {{ wiersz_karty("Gotówka", money(cards.cash)) }}
+  {{ wiersz_karty("Siła nabywcza", money(cards.buying_power)) }}
+  {% set pnl = cards.day_pnl %}
+  {{ wiersz_karty("Wynik dnia", money(pnl) if pnl is not none else "—") }}
+</div>
+
+{% if cards.curve %}
+  <section class="karta">
+    <h2>Kapitał w czasie</h2>
+    <div class="wykres-blok">
+      <canvas id="equity-chart" height="180"></canvas>
+    </div>
+    <div class="wykres-blok">
+      <h3>Obsunięcie od szczytu</h3>
+      <p class="fine">To jest rysunek. Sam spadek nie zatrzymuje bota. Zatrzymuje przycisk STOP, limit dnia 2% i limit tygodnia 5%.</p>
+      <canvas id="dd-chart" height="160"></canvas>
+    </div>
+    <script type="application/json" id="chart-data">{{ chart | tojson }}</script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="/static/charts.js"></script>
+  </section>
+{% else %}
+  <section class="karta">
+    {{ pusty_stan("Jeszcze nie ma krzywej kapitału. Pojawi się po porannym biegu, gdy cron i ta strona mają tę samą bazę.") }}
+  </section>
+{% endif %}
+
+<section class="karta">
+  <h2>Otwarte pozycje</h2>
+  {% if cards.source_status == "live" and not cards.positions_live %}
+    <div class="flash bad" role="status">Nie udało się odczytać bieżących pozycji z Alpaca PAPER. Poniżej jest ostatni dostępny zapis.</div>
+  {% endif %}
+  {% if cards.positions %}
+    <div class="kontener-tabeli">
+      <table class="tabela">
+        <thead><tr><th scope="col">ETF</th><th scope="col">Sztuki</th><th scope="col">Wejście</th><th scope="col">Cena</th><th scope="col">Wynik</th></tr></thead>
+        <tbody>
+          {% for row in cards.positions %}
+            <tr>
+              <td><a href="{{ url_for('chart', symbol=row.symbol) }}">{{ row.symbol }}</a></td>
+              <td style="font-variant-numeric:tabular-nums;">{{ row.qty }}</td>
+              <td style="font-variant-numeric:tabular-nums;">{{ row.entry }}</td>
+              <td style="font-variant-numeric:tabular-nums;">{{ row.price }}</td>
+              <td style="font-variant-numeric:tabular-nums;" class="{% if row.pnl is not none and row.pnl >= 0 %}akcent-zielony{% elif row.pnl is not none %}akcent-czerwony{% endif %}">{{ row.pnl }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% elif cards.positions_live %}
+    {{ pusty_stan("Brak otwartych pozycji na koncie Alpaca PAPER.") }}
+  {% else %}
+    {{ pusty_stan("Brak otwartych pozycji w ostatnim zapisie lub brak zapisu pozycji.") }}
+  {% endif %}
+</section>
+{% endblock %}

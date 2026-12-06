@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pusty_stan %}
+{% block title %}Decyzje — GIELDA{% endblock %}
+{% block body %}
+<h1>Silnik decyzji</h1>
+<p class="fine">Każdy wiersz jest zapisem z przebiegu: kolumny wskaźników i gałąź, która wybrała BUY, SELL, HOLD albo SKIP.</p>
+<form class="filtry" method="get">
+  <label>ETF
+    <select name="symbol">
+      <option value="">wszystkie</option>
+      {% for name in universe %}
+      <option value="{{ name }}" {% if name == symbol %}selected{% endif %}>{{ name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Decyzja
+    <select name="decyzja">
+      {% for name in ["", "BUY", "SELL", "HOLD", "SKIP"] %}
+      <option value="{{ name }}" {% if name == decision %}selected{% endif %}>{{ name or "wszystkie" }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button class="przycisk cichy" type="submit">Filtruj</button>
+</form>
+{% for row in rows %}
+<section class="karta">
+  <h2>{{ row.symbol }} · {{ row.decision }}</h2>
+  <p>{{ row.reason }}</p>
+  <p class="fine">{{ row.session_date }} · {{ row.strategy }} · {{ row.strategy_version }} · technika {{ row.technique or "—" }}</p>
+  <p class="fine">Cena {{ row.price if row.price is not none else "—" }}, ilość {{ row.planned_qty if row.planned_qty is not none else "—" }}, ryzyko {{ row.risk_usd if row.risk_usd is not none else "—" }}, stop {{ row.stop if row.stop is not none else "—" }}.</p>
+  <details>
+    <summary>Warunki i wskaźniki</summary>
+    <ul class="checks">
+      {% for item in row.entry_checks %}
+      <li class="{{ 'met' if item.met else 'unmet' }}">Wejście: {{ item.name }} — {{ 'spełnione' if item.met else 'niespełnione' }}</li>
+      {% endfor %}
+      {% for item in row.exit_checks %}
+      <li class="{{ 'met' if item.met else 'unmet' }}">Wyjście: {{ item.name }} — {{ 'spełnione' if item.met else 'niespełnione' }}</li>
+      {% endfor %}
+    </ul>
+    <pre>{{ row.indicators }}</pre>
+  </details>
+</section>
+{% else %}
+{{ pusty_stan("Brak śladów. Zapisze je najbliższy przebieg crona po wdrożeniu tej wersji.") }}
+{% endfor %}
+{% endblock %}

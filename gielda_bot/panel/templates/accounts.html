@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pusty_stan %}
+{% block title %}Konta — GIELDA{% endblock %}
+{% block body %}
+<h1>Konta</h1>
+<p class="lead">Na start Alpaca paper i Alpaca live. Klucz wpisujesz tutaj raz. Potem widać tylko ostatnie 4 znaki. W logu go nie ma.</p>
+{% if not has_db %}
+  <p class="flash bad">Brak bazy. Ustaw DATABASE_URL na tej usłudze i na cronie, ten sam adres.</p>
+{% endif %}
+{% if not has_key %}
+  <p class="flash bad">Brak PANEL_DATA_KEY. Bez klucza szyfru nie zapiszę sekretu.</p>
+{% endif %}
+<section class="karta">
+  <h2>Zapisane</h2>
+  {% if rows %}
+    {% for row in rows %}
+      <article class="karta">
+        <h3>{{ row.name }}</h3>
+        <p>{% if row.broker == 'alpaca' %}Alpaca (USA){% else %}{{ row.broker|upper }} (GPW — handel wyłączony w kodzie){% endif %} · {{ row.environment }} · klucz ····{{ row.key_hint }}</p>
+        <p>{% if row.is_active %}Używane dla swojego rynku.{% else %}Nie jest kontem używanym.{% endif %}
+          Prawdziwe pieniądze: {% if row.live_enabled %}włączone{% else %}wyłączone{% endif %}.</p>
+        <form method="post" action="{{ url_for('accounts_active') }}">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <input type="hidden" name="account_id" value="{{ row.id }}">
+          {% if row.environment == 'live' and row.live_enabled %}
+            <label>Hasło panelu (konto z prawdziwymi pieniędzmi)
+              <input name="password" type="password" required autocomplete="current-password">
+            </label>
+          {% endif %}
+          <button class="przycisk cichy" type="submit">Używaj tego konta</button>
+        </form>
+        {% if row.environment == 'live' and not row.live_enabled %}
+          <form method="post" action="{{ url_for('accounts_live') }}" class="akcja-bezpieczna">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <input type="hidden" name="account_id" value="{{ row.id }}">
+            <h3>Włącz prawdziwe pieniądze</h3>
+            <p>Wpisz hasło panelu i dokładnie tę frazę: <strong>{{ phrase }}</strong></p>
+            <label>Hasło
+              <input type="password" name="password" autocomplete="current-password" required>
+            </label>
+            <label>Fraza
+              <input name="phrase" autocomplete="off" required>
+            </label>
+            <button class="przycisk zatrzymaj" type="submit">Włącz prawdziwe pieniądze</button>
+          </form>
+        {% endif %}
+        {% if row.live_enabled %}
+          <form method="post" action="{{ url_for('accounts_live_off') }}">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <input type="hidden" name="account_id" value="{{ row.id }}">
+            <button class="przycisk cichy" type="submit">Wyłącz prawdziwe pieniądze</button>
+          </form>
+        {% endif %}
+        <form method="post" action="{{ url_for('accounts_delete') }}" class="akcja-bezpieczna inline">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <input type="hidden" name="account_id" value="{{ row.id }}">
+          <h3>Usuń konto</h3>
+          <label>Hasło, żeby usunąć
+            <input type="password" name="password" autocomplete="current-password">
+          </label>
+          <button class="przycisk zatrzymaj" type="submit" style="width:auto;">Usuń konto</button>
+        </form>
+      </article>
+    {% endfor %}
+  {% else %}
+    {{ pusty_stan("Nie ma jeszcze konta. Dopóki go nie dodasz i nie wskażesz jako używanego, cron zostaje przy kluczach paper ze środowiska.") }}
+  {% endif %}
+</section>
+<section class="karta">
+  <h2>Dodaj konto brokera</h2>
+  <form method="post" action="{{ url_for('accounts_add') }}" class="formularz">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Nazwa
+      <input name="name" required placeholder="np. Alpaca paper">
+    </label>
+    <label>Broker i rynek
+      <select name="broker">
+        <option value="alpaca">Alpaca — USA (ETF-y, handel działa)</option>
+        <option value="ibkr">Interactive Brokers — GPW (tylko zapis, handel wyłączony)</option>
+        <option value="bossa">bossa.pl — GPW (tylko zapis, handel wyłączony)</option>
+      </select>
+    </label>
+    <label>Rodzaj
+      <select name="environment">
+        <option value="paper">paper — konto demo</option>
+        <option value="live">live — prawdziwe pieniądze, na start wyłączone</option>
+      </select>
+    </label>
+    <label>Key
+      <input name="key_id" required autocomplete="off" autocapitalize="none">
+    </label>
+    <label>Secret
+      <input name="secret" type="password" required autocomplete="off">
+    </label>
+    <button class="przycisk glowny" type="submit">Zapisz zaszyfrowane</button>
+  </form>
+</section>
+<section class="karta">
+  <h2>Dziennik panelu</h2>
+  {% if audits %}
+    <ul>
+      {% for item in audits %}
+        <li>{{ item.created_at }} — {{ item.detail }}</li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="fine">Jeszcze pusto.</p>
+  {% endif %}
+</section>
+{% endblock %}

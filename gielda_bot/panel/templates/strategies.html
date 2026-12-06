@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Strategie — GIELDA{% endblock %}
+{% block body %}
+<h1>Strategie</h1>
+<p class="lead">{{ name }}</p>
+<p class="fine">Wersja reguł: {{ version }}. Selektor: {{ selector }}. Parametrów stąd nie zmienisz.</p>
+<div class="kontener-tabeli">
+  <table class="tabela">
+    <thead><tr><th scope="col">ID</th><th scope="col">Nazwa</th><th scope="col">Źródło</th><th scope="col">Strona</th></tr></thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <td>{{ row.id }}</td>
+        <td>{{ row.name }}</td>
+        <td>{{ row.cite }}</td>
+        <td>{% if row.side < 0 %}short, tylko obserwacja{% else %}long{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="fine"><a href="{{ url_for('strategia') }}">Pełna karta limitów 2a</a></p>
+{% endblock %}

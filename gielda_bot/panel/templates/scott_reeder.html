@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% from "_macros.html" import plakietka, pusty_stan %}
+{% block title %}Scott Reeder — GIELDA{% endblock %}
+{% block body %}
+<h1>SCOTT REEDER — LIVE STRATEGY</h1>
+<p class="fine">Moduł monitoringu i copy-tradingu z profilu X @scott_reeder. Tylko konto paper Alpaca. Żadnych prawdziwych pieniędzy.</p>
+
+<div class="grid-kart">
+<section class="karta">
+  <h2>Połączenie z X API</h2>
+  <p>{{ plakietka(state.bearer_configured and 'ok' or 'bad', state.bearer_configured and 'Bearer token: skonfigurowany' or 'Brak X_BEARER_TOKEN — collector nie działa') }}</p>
+  <p>Ostatnie pobranie: {{ state.last_poll_at or "—" }}</p>
+  <p>Ostatni sukces: {{ state.last_success_at or "—" }}</p>
+  <p>Błąd: {{ state.last_error or "—" }}</p>
+  <p>Okrążenia: {{ state.poll_count }} | błędy: {{ state.error_count }}</p>
+</section>
+
+<section class="karta">
+  <h2>Tryby strategii</h2>
+  <p>Copy Trading: {% if copy_trading %}<span class="akcent-czerwony">WŁĄCZONY</span>{% else %}wyłączony (SCOTT_REEDER_COPY=1){% endif %}</p>
+  <p>Strategy Learning: {% if strategy_learning %}<span class="akcent-czerwony">WŁĄCZONY</span>{% else %}wyłączony (SCOTT_REEDER_LEARN=1){% endif %}</p>
+  <p>Tryb wykonania: paper (DRY_RUN: {% if dry %}1{% else %}0{% endif %})</p>
+  <p class="fine">Oba tryby można włączyć wyłącznie zmiennymi środowiskowymi na Renderze. Żadnych transakcji na prawdziwe pieniądze.</p>
+</section>
+</div>
+
+<section class="karta">
+  <h2>Ostatnie posty tradera (@scott_reeder)</h2>
+  {% if posts %}
+    <div class="kontener-tabeli">
+      <table class="tabela">
+        <thead><tr><th scope="col">Opublikowano</th><th scope="col">Pobrano</th><th scope="col">Treść</th><th scope="col">Media</th><th scope="col">Źródło</th></tr></thead>
+        <tbody>
+          {% for p in posts %}
+            <tr>
+              <td>{{ p.published_at or "—" }}</td>
+              <td>{{ p.received_at or "—" }}</td>
+              <td>{{ p.text[:200] }}{% if p.text|length > 200 %}…{% endif %}</td>
+              <td>{{ "tak" if p.has_media else "—" }}</td>
+              <td><a href="{{ p.source_url }}" target="_blank" rel="noopener">x.com/status</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {{ pusty_stan("Brak pobranych postów. Uruchom collectora (faza scott_reeder) lub poczekaj na kolejne okrążenie.") }}
+  {% endif %}
+</section>
+
+<section class="karta">
+  <h2>Wykonania copy-trading (paper)</h2>
+  {% if executions %}
+    <div class="kontener-tabeli">
+      <table class="tabela">
+        <thead><tr><th scope="col">Ticker</th><th scope="col">Akcja</th><th scope="col">Status</th><th scope="col">Ilość</th><th scope="col">Cena est.</th><th scope="col">Stop</th><th scope="col">Opóźnienie (s)</th><th scope="col">Powód pominięcia</th></tr></thead>
+        <tbody>
+          {% for e in executions %}
+            <tr>
+              <td>{{ e.ticker }}</td>
+              <td>{{ e.action }}</td>
+              <td>{{ e.status }}</td>
+              <td style="font-variant-numeric:tabular-nums;">{{ e.qty }}</td>
+              <td style="font-variant-numeric:tabular-nums;">{{ e.est_price }}</td>
+              <td style="font-variant-numeric:tabular-nums;">{{ e.stop_price }}</td>
+              <td style="font-variant-numeric:tabular-nums;">{{ e.signal_latency_s }}</td>
+              <td>{{ e.skip_reason or "—" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {{ pusty_stan("Brak wykonanych zleceń. Włóż SCOTT_REEDER_COPY=1 i DRY_RUN=0, żeby iniziać paper executions.") }}
+  {% endif %}
+</section>
+{% endblock %}
